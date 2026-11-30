@@ -53,7 +53,7 @@ async function main() {
       const json = await fetchJSON(
         `https://www.climbromania.ro/api/meteoromania/stations/${station.id}`
       );
-      const reading = json.last_reading ?? json.data?.last_reading ?? null;
+      const reading = json.data?.last_reading ?? null;
       entry[station.name] = reading?.snow_depth_cm ?? null;
       console.log(`${station.name}: ${entry[station.name]} cm`);
     } catch (e) {
