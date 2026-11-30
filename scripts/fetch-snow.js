@@ -48,7 +48,8 @@ async function main() {
 
   // Păstrează ultimele 60 de zile
   history = history.slice(-60);
-
+  
+  fs.mkdirSync(path.dirname(histPath), { recursive: true });
   fs.writeFileSync(histPath, JSON.stringify(history, null, 2));
   console.log('Updated:', entry);
 }
