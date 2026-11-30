@@ -3,22 +3,22 @@ const path = require('path');
 
 // Stații montane relevante + altitudine hardcodată
 const MOUNTAIN_STATIONS = {
-  'VF.OMU':       { label: 'Vârful Omu',         alt: 2504, masiv: 'Bucegi' },
-  'TARCU':        { label: 'Țarcu',               alt: 2180, masiv: 'Munții Țarcu' },
-  'BALEA LAC':    { label: 'Bâlea Lac',            alt: 2070, masiv: 'Făgăraș' },
-  'CALIMANI':     { label: 'Călimani – Rețițiș',  alt: 2022, masiv: 'Călimani' },
-  'CEAHLAU':      { label: 'Ceahlău – Toaca',     alt: 1897, masiv: 'Ceahlău' },
-  'VLADEASA':     { label: 'Vlădeasa 1800',        alt: 1836, masiv: 'Vlădeasa, Apuseni' },
-  'IEZER':        { label: 'Iezer',               alt: 1785, masiv: 'Munții Rodnei' },
-  'LACAUTI':      { label: 'Lăcăuți',             alt: 1776, masiv: 'Munții Vrancei' },
-  'PARANG':       { label: 'Parâng',              alt: 1548, masiv: 'Parâng' },
-  'SINAIA 1500':  { label: 'Sinaia 1500',          alt: 1500, masiv: 'Bucegi' },
-  'CUNTU':        { label: 'Cuntu',               alt: 1456, masiv: 'Munții Țarcu' },
-  'PALTINIS':     { label: 'Păltiniș',            alt: 1453, masiv: 'Cindrel' },
-  'SEMENIC':      { label: 'Semenic',             alt: 1432, masiv: 'Semenic' },
-  'BAISOARA':     { label: 'Băișoara',            alt: 1360, masiv: 'Muntele Mare, Apuseni' },
-  'STANA DE VALE':{ label: 'Stâna de Vale',       alt: 1102, masiv: 'Vlădeasa, Apuseni' },
-  'PREDEAL':      { label: 'Predeal',             alt: 1090, masiv: 'Zona Bucegi–Baiului' },
+  { key: 'Vârful Omu',         alt: 2504, masiv: 'Bucegi' },
+  { key: 'Țarcu',              alt: 2180, masiv: 'Munții Țarcu' },
+  { key: 'Bâlea Lac',          alt: 2070, masiv: 'Făgăraș' },
+  { key: 'Călimani – Rețițiș', alt: 2022, masiv: 'Călimani' },
+  { key: 'Ceahlău – Toaca',    alt: 1897, masiv: 'Ceahlău' },
+  { key: 'Vlădeasa 1800',      alt: 1836, masiv: 'Vlădeasa, Apuseni' },
+  { key: 'Iezer',              alt: 1785, masiv: 'Munții Rodnei' },
+  { key: 'Lăcăuți',           alt: 1776, masiv: 'Munții Vrancei' },
+  { key: 'Parâng',             alt: 1548, masiv: 'Parâng' },
+  { key: 'Sinaia 1500',        alt: 1500, masiv: 'Bucegi' },
+  { key: 'Cuntu',              alt: 1456, masiv: 'Munții Țarcu' },
+  { key: 'Păltiniș',          alt: 1453, masiv: 'Cindrel' },
+  { key: 'Semenic',            alt: 1432, masiv: 'Semenic' },
+  { key: 'Băișoara',          alt: 1360, masiv: 'Muntele Mare, Apuseni' },
+  { key: 'Stâna de Vale',      alt: 1102, masiv: 'Vlădeasa, Apuseni' },
+  { key: 'Predeal',            alt: 1090, masiv: 'Zona Bucegi–Baiului' },
 };
 
 function parseSnowCm(str) {
