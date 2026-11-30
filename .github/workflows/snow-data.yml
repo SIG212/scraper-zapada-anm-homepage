@@ -1,0 +1,23 @@
+name: Snow Depth Daily Fetch
+
+on:
+  schedule:
+    - cron: '0 7 * * *'  # 09:00 ora României (UTC+2)
+  workflow_dispatch:      # permite rulare manuală
+
+jobs:
+  fetch-snow:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Fetch & update snow data
+        run: node scripts/fetch-snow.js
+
+      - name: Commit if changed
+        run: |
+          git config user.name "snow-bot"
+          git config user.email "bot@merglamunte.ro"
+          git add public/snow_history.json
+          git diff --cached --quiet || git commit -m "snow: update $(date +%Y-%m-%d)"
+          git push
