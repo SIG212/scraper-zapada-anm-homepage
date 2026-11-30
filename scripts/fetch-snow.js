@@ -3,14 +3,22 @@ const path = require('path');
 
 // Stații montane relevante + altitudine hardcodată
 const MOUNTAIN_STATIONS = {
-  'VF.OMU':       { label: 'Vf. Omu',       alt: 2505 },
-  'BALEA LAC':    { label: 'Bâlea Lac',      alt: 2037 },
-  'VLADEASA':     { label: 'Vlădeasa',       alt: 1836 },
-  'SEMENIC':      { label: 'Semenic',        alt: 1432 },
-  'SINAIA 1500':  { label: 'Sinaia 1500',    alt: 1500 },
-  'PREDEAL':      { label: 'Predeal',        alt: 1090 },
-  'TARCU':        { label: 'Țarcu',          alt: 1946 },
-  'PARÂNG':       { label: 'Parâng',         alt: 1585 },
+  'VF.OMU':       { label: 'Vârful Omu',         alt: 2504, masiv: 'Bucegi' },
+  'TARCU':        { label: 'Țarcu',               alt: 2180, masiv: 'Munții Țarcu' },
+  'BALEA LAC':    { label: 'Bâlea Lac',            alt: 2070, masiv: 'Făgăraș' },
+  'CALIMANI':     { label: 'Călimani – Rețițiș',  alt: 2022, masiv: 'Călimani' },
+  'CEAHLAU':      { label: 'Ceahlău – Toaca',     alt: 1897, masiv: 'Ceahlău' },
+  'VLADEASA':     { label: 'Vlădeasa 1800',        alt: 1836, masiv: 'Vlădeasa, Apuseni' },
+  'IEZER':        { label: 'Iezer',               alt: 1785, masiv: 'Munții Rodnei' },
+  'LACAUTI':      { label: 'Lăcăuți',             alt: 1776, masiv: 'Munții Vrancei' },
+  'PARANG':       { label: 'Parâng',              alt: 1548, masiv: 'Parâng' },
+  'SINAIA 1500':  { label: 'Sinaia 1500',          alt: 1500, masiv: 'Bucegi' },
+  'CUNTU':        { label: 'Cuntu',               alt: 1456, masiv: 'Munții Țarcu' },
+  'PALTINIS':     { label: 'Păltiniș',            alt: 1453, masiv: 'Cindrel' },
+  'SEMENIC':      { label: 'Semenic',             alt: 1432, masiv: 'Semenic' },
+  'BAISOARA':     { label: 'Băișoara',            alt: 1360, masiv: 'Muntele Mare, Apuseni' },
+  'STANA DE VALE':{ label: 'Stâna de Vale',       alt: 1102, masiv: 'Vlădeasa, Apuseni' },
+  'PREDEAL':      { label: 'Predeal',             alt: 1090, masiv: 'Zona Bucegi–Baiului' },
 };
 
 function parseSnowCm(str) {
