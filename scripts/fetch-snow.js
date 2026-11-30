@@ -2,33 +2,27 @@ const fs = require('fs');
 const path = require('path');
 const https = require('https');
 
-const STATIONS = [
-  { id: 152, name: 'Vârful Omu' },
-  { id: 132, name: 'Țarcu' },
-  { id: 12,  name: 'Bâlea Lac' },
-  { id: 35,  name: 'Călimani – Rețițiș' },
-  { id: 41,  name: 'Ceahlău – Toaca' },
-  { id: 155, name: 'Vlădeasa 1800' },
-  { id: 73,  name: 'Iezer' },
-  { id: 78,  name: 'Lăcăuți' },
-  { id: 94,  name: 'Parâng' },
-  { id: 121, name: 'Sinaia 1500' },
-  { id: 49,  name: 'Cuntu' },
-  { id: 93,  name: 'Păltiniș' },
-  { id: 116, name: 'Semenic' },
-  { id: 11,  name: 'Băișoara' },
-  { id: 125, name: 'Stâna de Vale' },
-  { id: 103, name: 'Predeal' },
-  { id: 160, name: 'Straja' },
-  { id: 161, name: 'Rânca' },
-  { id: 28,  name: 'Bucin' },
-  { id: 62,  name: 'Fundata' },
-  { id: 86,  name: 'Obârșia Lotrului' },
-  { id: 96,  name: 'Penteleu' },
-  { id: 101, name: 'Poiana Stampei' },
-  { id: 109, name: 'Roșia Montană' },
-];
+// Mapare: nume exact din ANM API (uppercase) → label frumos
+const STATIONS = {
+  'VARFUL OMU':        { name: 'Vârful Omu',         alt: 2504 },
+  'TARCU':             { name: 'Țarcu',              alt: 2180 },
+  'BALEA LAC':         { name: 'Bâlea Lac',           alt: 2070 },
+  'CALIMANI(RETITIS)': { name: 'Călimani – Rețițiș', alt: 2022 },
+  'CEAHLAU-TOACA':     { name: 'Ceahlău – Toaca',    alt: 1897 },
+  'VLADEASA 1800':     { name: 'Vlădeasa 1800',       alt: 1836 },
+  'IEZER':             { name: 'Iezer',              alt: 1785 },
+  'LACAUTI':           { name: 'Lăcăuți',            alt: 1776 },
+  'PARANG':            { name: 'Parâng',             alt: 1548 },
+  'SINAIA 1500':       { name: 'Sinaia 1500',         alt: 1500 },
+  'CUNTU':             { name: 'Cuntu',              alt: 1456 },
+  'PALTINIS':          { name: 'Păltiniș',           alt: 1453 },
+  'SEMENIC':           { name: 'Semenic',            alt: 1432 },
+  'BAISOARA':          { name: 'Băișoara',           alt: 1360 },
+  'STANA DE VALE':     { name: 'Stâna de Vale',      alt: 1102 },
+  'PREDEAL':           { name: 'Predeal',            alt: 1090 },
+};
 
+const ANM_URL = 'https://www.meteoromania.ro/wp-json/meteoapi/v2/starea-vremii';
 const histPath = path.join(__dirname, '..', 'public', 'snow_history.json');
 
 function fetchJSON(url) {
@@ -44,21 +38,44 @@ function fetchJSON(url) {
   });
 }
 
+function parseZapada(str) {
+  if (!str) return null;
+  const match = str.match(/(\d+)\s*cm/);
+  if (match) return parseInt(match[1]);
+  if (str.toLowerCase().includes('discontinuu')) return 0;
+  return null; // "indisponibil" etc.
+}
+
 async function main() {
   const today = new Date().toISOString().slice(0, 10);
-  const entry = { date: today };
 
-  for (const station of STATIONS) {
-    try {
-      const json = await fetchJSON(
-        `https://www.climbromania.ro/api/meteoromania/stations/${station.id}`
-      );
-      const reading = json.data?.last_reading ?? null;
-      entry[station.name] = reading?.snow_depth_cm ?? null;
-      console.log(`${station.name}: ${entry[station.name]} cm`);
-    } catch (e) {
-      console.error(`Eroare la ${station.name}:`, e.message);
-      entry[station.name] = null;
+  const json = await fetchJSON(ANM_URL);
+  const features = json.features ?? [];
+
+  // Inițializează toate stațiile cu null
+  const entry = { date: today };
+  for (const s of Object.values(STATIONS)) {
+    entry[s.name] = null;
+  }
+
+  // Parcurge răspunsul ANM
+  for (const feature of features) {
+    const props = feature.properties ?? {};
+    const numeRaw = (props.nume ?? '').toUpperCase().trim();
+
+    // Caută match exact sau partial
+    let stationKey = null;
+    for (const key of Object.keys(STATIONS)) {
+      if (numeRaw === key || numeRaw.includes(key) || key.includes(numeRaw)) {
+        stationKey = key;
+        break;
+      }
+    }
+
+    if (stationKey) {
+      const val = parseZapada(props.zapada);
+      entry[STATIONS[stationKey].name] = val;
+      console.log(`${STATIONS[stationKey].name}: ${val} cm (raw: "${props.zapada}")`);
     }
   }
 
@@ -69,11 +86,8 @@ async function main() {
     history = JSON.parse(fs.readFileSync(histPath, 'utf8'));
   }
 
-  // Înlocuiește ziua de azi dacă există deja
   history = history.filter(e => e.date !== today);
   history.push(entry);
-
-  // Păstrează ultimele 60 de zile
   if (history.length > 60) history = history.slice(-60);
 
   fs.writeFileSync(histPath, JSON.stringify(history, null, 2));
